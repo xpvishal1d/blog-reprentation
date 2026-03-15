@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>blog-reprentation</title>
+    <link rel="stylesheet" href="./index.css">
+  </head>
+  <body class="min-h-screen transition-colors duration-200" id="body">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+      <!-- Theme Toggle Button -->
+      <div class="flex justify-end mb-6">
+        <button 
+          id="theme-toggle" 
+          class="theme-button px-4 py-2 rounded-lg font-medium transition-colors duration-200 shadow-md"
+          aria-label="Toggle theme"
+        >
+          <span id="theme-text">Switch to Light Mode</span>
+        </button>
+      </div>
+
+      <!-- About Section -->
+      <section class="mb-12">
+        <h1 class="text-4xl font-bold theme-heading mb-4">About This Page</h1>
+        <div class="theme-card rounded-lg shadow-md p-6 border theme-border">
+          <p class="theme-text leading-relaxed">
+            Welcome to my blog collection! This page showcases all my articles organized by blog. 
+            Each blog contains multiple articles that you can explore. Feel free to browse through 
+            the different topics and discover interesting content.
+          </p>
+        </div>
+      </section>
+
+      <!-- Blogs Section -->
+      <section>
+        <h2 class="text-3xl font-bold theme-heading mb-6">My Blogs</h2>
+        <div id="blogs-container"></div>
+      </section>
+    </div>
+
+    <script>
+      // Dummy data - blogs with articles
+      const blogsData = [
+        {
+          title: "My Pear class blog",
+          link: "https://visi1252.hashnode.dev/",
+          articles: [
+            {
+              title: "DNS Record Types Explained",
+              link: "https://visi1252.hashnode.dev/dns-record-types-explained"
+            },
+            {
+              title: "The TCP , UDP & HTTP Explained",
+              link: "https://visi1252.hashnode.dev/the-tcp-udp-http-explained"
+            },
+            {
+              title: "Why Version Control Exists: The Pendrive Problem",
+              link: "https://visi1252.hashnode.dev/why-version-control-exists-the-pendrive-problem"
+            },
+            {
+              title: "Git for Beginners: Basics and Essential Commands",
+              link: "https://visi1252.hashnode.dev/git-for-beginners-basics-and-essential-commands"
+            }
+          ]
+        },
+
+        {
+          title: "My Other blogs",
+          link: "https://visi1252.hashnode.dev/",
+          articles: [
+            {
+              title: "javascript-arrow-functions",
+              link: "https://visi1252.hashnode.dev/javascript-arrow-functions"
+            },
+            {
+              title: "node-js-architecture-v8-engine-libuv-node-js-binding-c-bridge",
+              link: "https://visi1252.hashnode.dev/node-js-architecture-v8-engine-libuv-node-js-binding-c-bridge"
+            },
+            {
+              title: "array-methods-you-must-know",
+              link: "https://visi1252.hashnode.dev/array-methods-you-must-know"
+            },
+            {
+              title: "JavaScript Promise Methods and Their Real-Life Use Cases with Analogies",
+              link: "https://visi1252.hashnode.dev/javascript-promise-methods-and-their-real-life-use-cases-with-analogies"
+            },
+           
+          ]
+        },
+        
+        
+      ];
+
+      // Theme management
+      function applyTheme(isDark) {
+        const body = document.getElementById('body');
+        const themeText = document.getElementById('theme-text');
+        const themeButton = document.querySelector('.theme-button');
+        const headings = document.querySelectorAll('.theme-heading');
+        const cards = document.querySelectorAll('.theme-card');
+        const texts = document.querySelectorAll('.theme-text');
+        const borders = document.querySelectorAll('.theme-border');
+        
+        if (isDark) {
+          // Dark mode
+          body.className = 'bg-gray-900 min-h-screen transition-colors duration-200';
+          themeText.textContent = 'Switch to Light Mode';
+          themeButton.className = 'theme-button bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200 shadow-md';
+          headings.forEach(h => {
+            const isH2 = h.tagName === 'H2';
+            const size = isH2 ? 'text-3xl' : 'text-4xl';
+            const margin = isH2 ? 'mb-6' : 'mb-4';
+            h.className = `${size} font-bold text-gray-100 ${margin} theme-heading`;
+          });
+          cards.forEach(c => c.className = 'theme-card bg-gray-800 rounded-lg shadow-md p-6 border border-gray-700 theme-border');
+          texts.forEach(t => t.className = 'theme-text text-gray-300 leading-relaxed');
+        } else {
+          // Light mode
+          body.className = 'bg-gray-50 min-h-screen transition-colors duration-200';
+          themeText.textContent = 'Switch to Dark Mode';
+          themeButton.className = 'theme-button bg-orange-300 hover:bg-orange-400 text-gray-900 px-4 py-2 rounded-lg font-medium transition-colors duration-200 shadow-md';
+          headings.forEach(h => {
+            const isH2 = h.tagName === 'H2';
+            const size = isH2 ? 'text-3xl' : 'text-4xl';
+            const margin = isH2 ? 'mb-6' : 'mb-4';
+            h.className = `${size} font-bold text-gray-900 ${margin} theme-heading`;
+          });
+          cards.forEach(c => c.className = 'theme-card bg-white rounded-lg shadow-md p-6 border border-gray-200 theme-border');
+          texts.forEach(t => t.className = 'theme-text text-gray-700 leading-relaxed');
+        }
+      }
+
+      function initTheme() {
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        const isDark = savedTheme === 'dark';
+        applyTheme(isDark);
+        renderBlogs();
+      }
+
+      function toggleTheme() {
+        const body = document.getElementById('body');
+        const isDark = body.classList.contains('bg-gray-900');
+        const newTheme = isDark ? 'light' : 'dark';
+        
+        applyTheme(!isDark);
+        localStorage.setItem('theme', newTheme);
+        renderBlogs();
+      }
+
+      // Function to render blogs
+      function renderBlogs() {
+        const container = document.getElementById('blogs-container');
+        const body = document.getElementById('body');
+        const isDark = body.classList.contains('bg-gray-900');
+        
+        const blogsHTML = blogsData.map(blog => {
+          const articlesHTML = blog.articles.map(article => {
+            const linkClass = isDark 
+              ? 'text-orange-300 hover:text-orange-200 hover:underline font-medium' 
+              : 'text-blue-600 hover:text-blue-800 hover:underline font-medium';
+            return `
+            <li>
+              <a href="${article.link}" target="_blank" class="${linkClass}">
+                ${article.title}
+              </a>
+            </li>
+          `;
+          }).join('');
+
+          const cardBg = isDark ? 'bg-gray-800 border border-gray-700' : 'bg-white border border-gray-200';
+          const contentText = isDark ? 'text-gray-300' : 'text-gray-700';
+
+          return `
+            <div class="mb-8">
+              <div class="${cardBg} rounded-lg shadow-md overflow-hidden">
+                <div class="bg-orange-300 px-6 py-4">
+                  <h3 class="text-2xl font-bold text-gray-900">
+                    <a href="${blog.link}" target="_blank" class="hover:underline">${blog.title}</a>
+                  </h3>
+                </div>
+                <div class="p-6">
+                  <ul class="space-y-3">
+                    ${articlesHTML}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = blogsHTML;
+      }
+
+      // Initialize theme and render blogs when page loads
+      document.addEventListener('DOMContentLoaded', () => {
+        initTheme();
+        document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+      });
+    </script>
+  </body>
+</html>
